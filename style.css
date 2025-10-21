@@ -1,0 +1,444 @@
+/* Import Fonts */
+@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
+
+/* Variabel Warna Utama (Hacker Green) */
+:root {
+    --bg-color: #0a0a0a;
+    --primary-color: #00ff41; /* Matrix Green */
+    --secondary-color: #00ffff; /* Cyan */
+    --alert-color: #ff3b3b;
+    --text-color: #f0f0f0;
+    --border-color: rgba(0, 255, 65, 0.3);
+    --window-bg: rgba(10, 25, 10, 0.1); 
+}
+
+/* Reset dan Pengaturan Dasar */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    cursor: crosshair; 
+}
+html { scroll-behavior: smooth; }
+body {
+    font-family: 'Share Tech Mono', monospace;
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    line-height: 1.7;
+    overflow-x: hidden;
+}
+
+/* Efek Matrix Rain (Canvas) */
+#matrix-canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -2;
+    opacity: 0.3;
+}
+
+/* Efek Scanlines (Garis-garis TV) */
+.scanlines {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    pointer-events: none;
+    background: 
+        repeating-linear-gradient(
+            to bottom,
+            transparent 0,
+            rgba(0, 0, 0, 0.2) 1px,
+            transparent 2px
+        );
+    animation: flicker 0.1s infinite;
+}
+
+/* Gerbang Masuk (Entry Gate) */
+#entry-gate {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 100;
+    background: var(--bg-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    transition: opacity 0.5s ease-out;
+}
+.entry-box {
+    padding: 2rem;
+    border: 2px solid var(--primary-color);
+    box-shadow: 0 0 20px var(--primary-color);
+    width: 90%;
+    max-width: 600px; /* Batas lebar agar rapi */
+}
+.entry-box h1 {
+    font-size: 2rem;
+}
+
+/* == BARU: Style untuk Animasi Booting == */
+.boot-log-container {
+    text-align: left;
+    font-family: 'Share Tech Mono', monospace;
+    color: var(--text-color);
+    margin: 2rem 0;
+    height: 180px; /* Beri tinggi tetap */
+    overflow: hidden;
+    font-size: 0.9rem;
+}
+.boot-log-container p {
+    margin: 0;
+    line-height: 1.6;
+}
+/* Warna status log */
+.boot-log-container p.success {
+    color: var(--primary-color);
+}
+.boot-log-container p.fail {
+    color: var(--alert-color);
+}
+/* Kursor mengetik untuk boot log */
+.boot-log-container .cursor {
+    display: inline-block;
+    width: 10px;
+    height: 1.2em;
+    background: var(--primary-color);
+    animation: blink 0.7s infinite;
+    vertical-align: middle;
+}
+
+/* == BARU: Sembunyikan tombol & animasikan saat muncul == */
+#initiate-btn {
+    display: none; /* Sembunyi secara default */
+}
+#initiate-btn.visible {
+    display: inline-block !important; /* Tampilkan dengan class .visible */
+    animation: fadeIn 1s;
+}
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+/* == Akhir dari style baru == */
+
+
+/* Konten Utama (Tersembunyi Awalnya) */
+#main-content {
+    display: none; 
+    padding: 2rem;
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+/* Desain Jendela Terminal */
+.terminal-window {
+    background: var(--window-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 5px;
+    margin-bottom: 2.5rem;
+    box-shadow: 0 0 15px rgba(0, 255, 65, 0.1);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+}
+.title-bar {
+    background: var(--border-color);
+    padding: 5px 10px;
+    border-top-left-radius: 4px;
+    border-top-right-radius: 4px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: bold;
+    color: var(--primary-color);
+}
+.title-bar-controls span {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    background: var(--primary-color);
+    border-radius: 50%;
+    margin-left: 5px;
+    opacity: 0.5;
+}
+.window-content {
+    padding: 1.5rem;
+}
+
+/* ---------- Bagian Hero (Header) ---------- */
+#hero .window-content {
+    text-align: center;
+}
+.profile-pic {
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    border: 3px solid var(--primary-color);
+    margin-bottom: 1.5rem;
+    filter: grayscale(50%) brightness(1.1) contrast(1.1);
+    box-shadow: 0 0 20px var(--primary-color);
+}
+#hero h1 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 2.8rem;
+    color: var(--primary-color);
+    margin-bottom: 0.5rem;
+}
+#hero h2 {
+    font-size: 1.5rem;
+    color: var(--secondary-color);
+    margin-bottom: 1rem;
+    min-height: 1.5rem; 
+}
+#hero p {
+    font-size: 1.1rem;
+    max-width: 600px;
+    margin: 0 auto;
+    color: var(--text-color);
+}
+
+/* Efek kursor untuk typing */
+.typing-effect::after {
+    content: '█';
+    opacity: 1;
+    animation: blink 0.7s infinite;
+}
+@keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+}
+
+/* ---------- Konten Umum & Judul ---------- */
+h2, .section-title {
+    font-family: 'Orbitron', sans-serif;
+    color: var(--primary-color);
+    font-size: 2rem;
+    margin-bottom: 1.5rem;
+    border-bottom: 1px dashed var(--border-color);
+    padding-bottom: 0.5rem;
+}
+.log-entry {
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 1rem;
+    margin-bottom: 1rem;
+}
+.log-entry:last-child {
+    border-bottom: none;
+}
+.log-entry h3 {
+    color: var(--secondary-color);
+    font-size: 1.3rem;
+}
+.log-entry p {
+    margin: 0.3rem 0;
+}
+.log-entry p[style*="comment"] { 
+    color: #888; 
+    font-style: italic;
+}
+
+/* ---------- Skills ---------- */
+.skills-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+}
+.skill-tag {
+    background: var(--border-color);
+    border: 1px solid var(--primary-color);
+    color: var(--primary-color);
+    padding: 0.5rem 1rem;
+    border-radius: 3px;
+    font-weight: bold;
+    transition: all 0.2s ease-in-out;
+}
+.skill-tag:hover {
+    background: var(--primary-color);
+    color: var(--bg-color);
+    box-shadow: 0 0 15px var(--primary-color);
+    transform: scale(1.1);
+}
+
+/* ---------- Projects ---------- */
+.project-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+}
+.project-card {
+    border: 1px solid var(--border-color);
+    background: var(--window-bg);
+    border-radius: 5px;
+    overflow: hidden;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.project-card img {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    display: block;
+    filter: grayscale(30%) contrast(1.2);
+    transition: filter 0.3s ease;
+}
+.project-info {
+    padding: 1rem;
+    text-align: center;
+}
+.project-info h3 {
+    color: var(--secondary-color);
+    font-size: 1.5rem;
+}
+.project-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 0 20px var(--secondary-color);
+    border-color: var(--secondary-color);
+}
+.project-card:hover img {
+    filter: grayscale(0%) contrast(1);
+}
+
+/* ---------- CTA & Footer ---------- */
+.cta-content {
+    text-align: center;
+}
+.cta-content h2 {
+    color: var(--secondary-color);
+}
+footer {
+    text-align: center;
+    padding: 2rem;
+    margin-top: 2rem;
+    border-top: 1px dashed var(--border-color);
+    color: #888;
+}
+
+/* ----------------------------------------
+  EFEK DAN ANIMASI KEREN
+  ----------------------------------------
+*/
+
+/* 1. Animasi Glitch (untuk Teks) */
+.glitch {
+    position: relative;
+    display: inline-block;
+    animation: glitch-scan 3s infinite linear alternate-reverse;
+}
+.glitch::before,
+.glitch::after {
+    content: attr(data-text);
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+.glitch::before {
+    left: 2px;
+    text-shadow: -2px 0 var(--alert-color);
+    clip-path: polygon(0 0, 100% 0, 100% 45%, 0 45%);
+    animation: glitch-anim-1 2s infinite linear alternate-reverse;
+}
+.glitch::after {
+    left: -2px;
+    text-shadow: -2px 0 var(--secondary-color);
+    clip-path: polygon(0 55%, 100% 55%, 100% 100%, 0 100%);
+    animation: glitch-anim-2 2s infinite linear alternate-reverse;
+}
+
+@keyframes glitch-anim-1 {
+    0% { clip-path: polygon(0 2%, 100% 2%, 100% 33%, 0 33%); }
+    25% { clip-path: polygon(0 40%, 100% 40%, 100% 40%, 0 40%); }
+    50% { clip-path: polygon(0 60%, 100% 60%, 100% 80%, 0 80%); }
+    75% { clip-path: polygon(0 10%, 100% 10%, 100% 20%, 0 20%); }
+    100% { clip-path: polygon(0 70%, 100% 70%, 100% 70%, 0 70%); }
+}
+@keyframes glitch-anim-2 {
+    0% { clip-path: polygon(0 67%, 100% 67%, 100% 95%, 0 95%); }
+    25% { clip-path: polygon(0 15%, 100% 15%, 100% 30%, 0 30%); }
+    50% { clip-path: polygon(0 45%, 100% 45%, 100% 65%, 0 65%); }
+    75% { clip-path: polygon(0 80%, 100% 80%, 100% 90%, 0 90%); }
+    100% { clip-path: polygon(0 35%, 100% 35%, 100% 50%, 0 50%); }
+}
+@keyframes glitch-scan {
+    0% { transform: translateY(-3px); }
+    100% { transform: translateY(3px); }
+}
+
+/* 2. Animasi Flicker (untuk Scanlines) */
+@keyframes flicker {
+    0% { opacity: 1; }
+    50% { opacity: 0.8; }
+    100% { opacity: 1; }
+}
+
+/* 3. Tombol Cyberpunk / Hacker */
+.cybr-btn {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 1.2rem;
+    position: relative;
+    padding: 1rem 2rem;
+    border: 2px solid var(--primary-color);
+    color: var(--primary-color);
+    background: transparent;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+}
+.cybr-btn:hover {
+    background: var(--primary-color);
+    color: var(--bg-color);
+}
+.cybr-btn__glitch {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--primary-color);
+    color: var(--bg-color);
+    clip-path: polygon(0 0, 100% 0, 100% 0, 0 0);
+    transition: clip-path 0.2s ease;
+    padding: 1rem 2rem;
+}
+.cybr-btn:hover .cybr-btn__glitch {
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+    animation: glitch-anim-1 0.5s infinite;
+}
+.cybr-btn__tag {
+    position: absolute;
+    bottom: -5px;
+    right: 5px;
+    font-size: 0.8rem;
+    color: var(--secondary-color);
+}
+
+/* 4. Animasi Scan-in saat Scroll */
+.animate-on-scan {
+    opacity: 0;
+    clip-path: inset(0 100% 0 0); 
+    transition: opacity 0.6s ease-out, clip-path 0.8s cubic-bezier(0.23, 1, 0.32, 1);
+}
+.animate-on-scan.is-visible {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+}
+.animate-on-scan:nth-child(2) { transition-delay: 0.1s; }
+.animate-on-scan:nth-child(3) { transition-delay: 0.2s; }
+.animate-on-scan:nth-child(4) { transition-delay: 0.3s; }
+
+/* ---------- RESPONSIVE DESIGN ---------- */
+@media (max-width: 768px) {
+    #main-content { padding: 1rem; }
+    #hero h1 { font-size: 2rem; }
+    #hero h2 { font-size: 1.2rem; }
+    h2, .section-title { font-size: 1.5rem; }
+    .window-content { padding: 1rem; }
+    .boot-log-container { height: 160px; font-size: 0.8rem; }
+}

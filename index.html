@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ACCESSING: A.Z.N. PORTFOLIO_v3.2_SILENT_HOVER</title>
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* ======================================== */
+        /* === STYLE.CSS (Di Sini) === */
+        /* ======================================== */
+        
+        /* Variabel Warna Utama (Hacker Green) */
+        :root {
+            --bg-color: #0a0a0a;
+            --primary-color: #00ff41; /* Matrix Green */
+            --secondary-color: #00ffff; /* Cyan */
+            --alert-color: #ff3b3b;
+            --text-color: #f0f0f0;
+            --border-color: rgba(0, 255, 65, 0.3);
+            --window-bg: rgba(10, 25, 10, 0.1); 
+        }
+
+        /* Reset dan Pengaturan Dasar */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            cursor: crosshair; 
+        }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Share Tech Mono', monospace;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.7;
+            overflow-x: hidden;
+        }
+
+        /* Efek Matrix Rain (Canvas) */
+        #matrix-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            opacity: 0.3;
+        }
+
+        /* Efek Scanlines (Garis-garis TV) */
+        .scanlines {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+            background: 
+                repeating-linear-gradient(
+                    to bottom,
+                    transparent 0,
+                    rgba(0, 0, 0, 0.2) 1px,
+                    transparent 2px
+                );
+            animation: flicker 0.1s infinite;
+        }
+
+        @keyframes flicker {
+            0% { opacity: 0.98; }
+            5% { opacity: 0.95; }
+            10% { opacity: 1; }
+            20% { opacity: 0.97; }
+            30% { opacity: 1; }
+            100% { opacity: 0.98; }
+        }
+
+        /* Glitch Effect */
+        .glitch {
+            position: relative;
+        }
+
+        .glitch::before,
+        .glitch::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0.8;
+            overflow: hidden;
+        }
+
+        .glitch::before {
+            left: 2px;
+            text-shadow: -2px 0 var(--alert-color);
+            animation: glitch-anim-1 2s infinite linear alternate-reverse;
+        }
+
+        .glitch::after {
+            left: -2px;
+            text-shadow: -2px 0 var(--secondary-color);
+            animation: glitch-anim-2 3s infinite linear alternate-reverse;
+        }
+
+        @keyframes glitch-anim-1 {
+            0% { clip-path: inset(48% 0 35% 0); }
+            20% { clip-path: inset(18% 0 20% 0); }
+            40% { clip-path: inset(80% 0 10% 0); }
+            60% { clip-path: inset(1% 0 85% 0); }
+            80% { clip-path: inset(70% 0 5% 0); }
+            100% { clip-path: inset(30% 0 60% 0); }
+        }
+
+        @keyframes glitch-anim-2 {
+            0% { clip-path: inset(5% 0 70% 0); }
+            25% { clip-path: inset(90% 0 1% 0); }
+            50% { clip-path: inset(30% 0 40% 0); }
+            75% { clip-path: inset(60% 0 15% 0); }
+            100% { clip-path: inset(10% 0 50% 0); }
+        }
+
+        /* Gerbang Masuk (Entry Gate) */
+        #entry-gate {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 100;
+            background: var(--bg-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            transition: opacity 0.8s ease-out; 
+        }
+        .entry-box {
+            padding: 2rem;
+            border: 2px solid var(--primary-color);
+            box-shadow: 0 0 30px var(--primary-color); 
+            width: 90%;
+            max-width: 600px; 
+            animation: terminalPulse 2s infinite alternate; 
+        }
+        @keyframes terminalPulse {
+            from { box-shadow: 0 0 20px var(--primary-color); }
+            to { box-shadow: 0 0 40px var(--primary-color); }
+        }
+        .entry-box h1 {
+            font-size: 2rem;
+        }
+
+        /* Style untuk Animasi Booting */
+        .boot-log-container {
+            text-align: left;
+            font-family: 'Share Tech Mono', monospace;
+            color: var(--text-color);
+            margin: 2rem 0;
+            height: 180px; 
+            overflow: hidden;
+            font-size: 0.9rem;
+            border: 1px solid var(--border-color); 
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.4);
+        }
+        .boot-log-container p {
+            margin: 0;
+            line-height: 1.6;
+        }
+        /* Warna status log */
+        .boot-log-container p.success {
+            color: var(--primary-color);
+        }
+        .boot-log-container p.fail {
+            color: var(--alert-color);
+        }
+        /* Kursor mengetik untuk boot log */
+        .boot-log-container .cursor {
+            display: inline-block;
+            width: 8px; 
+            height: 1.1em;
+            background: var(--primary-color);
+            animation: blink 0.7s infinite;
+            vertical-align: middle;
+        }
+
+        /* Sembunyikan tombol & animasikan saat muncul */
+        #initiate-btn {
+            display: none; 
+        }
+        #initiate-btn.visible {
+            display: inline-block !important; 
+            animation: fadeIn 1s;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Konten Utama (Tersembunyi Awalnya) */
+        #main-content {
+            display: none; 
+            padding: 2rem;
+            max-width: 1100px;
+            margin: 0 auto;
+            opacity: 0; 
+            transition: opacity 1s ease-in;
+        }
+        #main-content.active {
+            opacity: 1;
+        }
+
+        /* Desain Jendela Terminal */
+        .terminal-window {
+            background: var(--window-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            margin-bottom: 2.5rem;
+            box-shadow: 0 0 15px rgba(0, 255, 65, 0.1);
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+        }
+        .title-bar {
+            background: var(--border-color);
+            padding: 5px 10px;
+            border-top-left-radius: 4px;
+            border-top-right-radius: 4px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+        .title-bar-controls span {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            background: var(--primary-color);
+            border-radius: 50%;
+            margin-left: 5px;
+            opacity: 0.5;
+            transition: opacity 0.2s;
+        }
+        .title-bar-controls span:hover {
+            opacity: 1;
+        }
+        .window-content {
+            padding: 1.5rem;
+        }
+
+        /* Animasi Scan-in saat Scroll */
+        .animate-on-scan {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+            border-left: 3px solid transparent; 
+        }
+
+        .animate-on-scan.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+            border-left: 3px solid var(--primary-color); 
+        }
+
+        /* ---------- Bagian Hero (Header) ---------- */
+        #hero .window-content {
+            text-align: center;
+        }
+        .profile-pic {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            border: 3px solid var(--primary-color);
+            margin-bottom: 1.5rem;
+            filter: grayscale(50%) brightness(1.1) contrast(1.1);
+            box-shadow: 0 0 25px var(--primary-color);
+            transition: filter 0.5s;
+        }
+        .profile-pic:hover {
+             filter: grayscale(0%) brightness(1.1) contrast(1.1);
+        }
+        #hero h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.8rem;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+        #hero h2 {
+            font-size: 1.5rem;
+            color: var(--secondary-color);
+            margin-bottom: 1rem;
+            min-height: 1.5rem; 
+        }
+
+        /* Efek kursor untuk typing */
+        .typing-effect::after {
+            content: '█';
+            opacity: 1;
+            animation: blink 0.7s infinite;
+        }
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        /* ---------- Konten Umum & Judul ---------- */
+        h2, .section-title {
+            font-family: 'Orbitron', sans-serif;
+            color: var(--primary-color);
+            font-size: 2rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px dashed var(--border-color);
+            padding-bottom: 0.5rem;
+        }
+        .log-entry {
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 1rem;
+            margin-bottom: 1rem;
+            transition: background-color 0.3s;
+        }
+        .log-entry:hover {
+            background-color: rgba(0, 255, 65, 0.05);
+        }
+        .log-entry:last-child {
+            border-bottom: none;
+        }
+        .log-entry h3 {
+            color: var(--secondary-color);
+            font-size: 1.3rem;
+        }
+        .log-entry p {
+            margin: 0.3rem 0;
+            color: var(--text-color);
+        }
+        .log-entry .comment { 
+            color: #888; 
+            font-style: italic;
+            display: block;
+        }
+        
+        /* ---------- Skills ---------- */
+        .skills-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+        }
+        .skill-tag {
+            background: var(--window-bg); 
+            border: 1px solid var(--primary-color);
+            color: var(--primary-color);
+            padding: 0.5rem 1rem;
+            border-radius: 3px;
+            font-weight: bold;
+            transition: all 0.2s ease-in-out;
+            box-shadow: 0 0 5px rgba(0, 255, 65, 0.2);
+        }
+        .skill-tag:hover {
+            background: var(--primary-color);
+            color: var(--bg-color);
+            box-shadow: 0 0 15px var(--primary-color);
+            transform: scale(1.05);
+            cursor: pointer;
+        }
+
+        /* ---------- Projects ---------- */
+        .project-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+        .project-card {
+            border: 1px solid var(--border-color);
+            background: var(--window-bg);
+            border-radius: 5px;
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+            box-shadow: 0 0 10px rgba(0, 255, 65, 0.1);
+        }
+        .project-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            display: block;
+            filter: grayscale(80%) contrast(1.5) brightness(0.8); 
+            transition: filter 0.5s ease;
+        }
+        .project-info {
+            padding: 1rem;
+            text-align: center;
+        }
+        .project-info h3 {
+            color: var(--secondary-color);
+            font-size: 1.5rem;
+        }
+        .project-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 0 30px var(--secondary-color);
+            border-color: var(--secondary-color);
+            cursor: pointer;
+        }
+        .project-card:hover img {
+            filter: grayscale(0%) contrast(1) brightness(1);
+        }
+
+        /* ---------- Tombol Cyberpunk / Hacker ---------- */
+        .cybr-btn {
+            font-family: 'Orbitron', sans-serif; 
+            font-size: 1.2rem;
+            position: relative;
+            padding: 1rem 2.5rem;
+            border: 2px solid var(--primary-color);
+            color: var(--primary-color);
+            background: transparent;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            text-decoration: none; 
+            display: inline-block;
+            transition: all 0.3s;
+            overflow: hidden;
+        }
+        .cybr-btn:hover {
+            color: var(--bg-color);
+            background-color: var(--primary-color);
+            box-shadow: 0 0 20px var(--primary-color);
+            cursor: pointer;
+        }
+        .cybr-btn:focus {
+            outline: none;
+        }
+
+        .cybr-btn__glitch {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+            background: var(--bg-color);
+            filter: drop-shadow(0 0 5px var(--primary-color));
+            z-index: -1;
+            opacity: 0;
+        }
+
+        .cybr-btn:hover .cybr-btn__glitch {
+            opacity: 1;
+            animation: glitch-anim-btn 0.2s steps(2, end) infinite;
+        }
+
+        @keyframes glitch-anim-btn {
+            0% { clip: rect(10px, 9999px, 50px, 0); }
+            50% { clip: rect(60px, 9999px, 100px, 0); }
+            100% { clip: rect(10px, 9999px, 50px, 0); }
+        }
+
+        /* ---------- Footer ---------- */
+        footer {
+            text-align: center;
+            padding: 2rem 0;
+            font-size: 0.8rem;
+            color: #555;
+        }
+
+        /* ---------- Media Queries (Responsif) ---------- */
+        @media (max-width: 768px) {
+            #main-content { padding: 1rem; }
+            #hero h1 { font-size: 2.2rem; }
+            #hero h2 { font-size: 1.2rem; }
+            h2, .section-title { font-size: 1.5rem; }
+            .boot-log-container { height: 160px; font-size: 0.8rem; }
+            .cybr-btn { font-size: 1rem; padding: 0.8rem 1.5rem; }
+            .project-grid { grid-template-columns: 1fr; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <canvas id="matrix-canvas"></canvas>
+    <div class="scanlines"></div>
+
+    <div id="entry-gate">
+        <div class="entry-box">
+            <h1 class="glitch" data-text="[ SYSTEM_BOOT ]">[ SYSTEM_BOOT ]</h1>
+            
+            <div id="boot-log" class="boot-log-container"></div>
+            
+            <button id="initiate-btn" class="cybr-btn">
+                ENTER_MAINFRAME<span aria-hidden>_</span>
+                <span aria-hidden class="cybr-btn__glitch">ENTER_MAINFRAME_</span>
+                <span aria-hidden class="cybr-btn__tag">R9</span>
+            </button>
+        </div>
+    </div>
+
+    <div id="main-content">
+
+        <header id="hero" class="terminal-window animate-on-scan">
+            <div class="title-bar">
+                <span class="title-bar-text">root@ario-portfolio:/home</span>
+                <div class="title-bar-controls"><span style="background: #ff5f56;"></span><span style="background: #ffbd2e;"></span><span style="background: #27c93f;"></span></div>
+            </div>
+            <div class="window-content">
+                <img src="assets/Ario.png" alt="Foto Profil Ario Zulkaesi Nubli" class="profile-pic">
+                <h1 class="glitch" 
+                    data-text="Ario Zulkaesi Nubli"
+                    data-text-to-speak="Ario Zulkaesi Nubli, Web Developer">
+                    Ario Zulkaesi Nubli
+                </h1>
+                <h2><span class="typing-effect"></span></h2>
+                <p data-text-to-speak=" Seorang web developer berusia 17 tahun dan seorang siswa dari jurusan rekayasa perangkat lunak SMK Pertiwi Kuningan yang memiliki rasa ingin tahu dalam segala hal terkhususnya dalam bidang teknologi">
+                    Seorang web developer berusia 17 tahun dan seorang siswa dari jurusan **Rekayasa Perangkat Lunak** SMK Pertiwi Kuningan yang memiliki rasa ingin tahu dalam segala hal terkhususnya dalam bidang **teknologi dan keamanan siber**.
+                </p>
+            </div>
+        </header>
+
+        <section id="education" class="terminal-window animate-on-scan">
+            <div class="title-bar"><span class="title-bar-text">/var/log/education.log</span></div>
+            <div class="window-content">
+                <h2 data-text-to-speak="Riwayat Pendidikan">>> Riwayat Pendidikan</h2>
+                <div class="log-entry" data-text-to-speak="SMK Pertiwi Kuningan, Jurusan Rekayasa Perangkat Lunak">
+                    <h3>SMK Pertiwi Kuningan</h3>
+                    <p><strong>Jurusan Rekayasa Perangkat Lunak (RPL)</strong></p>
+                    <p class="comment">// Fokus pada pengembangan web dan keamanan jaringan.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="organization" class="terminal-window animate-on-scan">
+            <div class="title-bar"><span class="title-bar-text">/etc/groups/org_history</span></div>
+            <div class="window-content">
+                <h2 data-text-to-speak="Pengalaman Organisasi">>> Pengalaman Organisasi</h2>
+                <div class="log-entry" data-text-to-speak="Koordinator Daerah Kabupaten Kuningan, Forum osis Jawa Barat Generasi Dua Belas">
+                    <h3>Forum OSIS Jawa Barat</h3>
+                    <p><strong>Koordinator Daerah Kab.Kuningan</strong> Gen 12</p>
+                    <span class="comment">// Terintegritas dan terorganizer.</span>
+                </div>
+                <div class="log-entry" data-text-to-speak="Sekretaris Umum, Forum osis Kuningan Generasi Tiga Belas">
+                    <h3>Forum OSIS Kuningan</h3>
+                    <p><strong>Sekretaris Umum</strong> Gen 13</p>
+                    <span class="comment">// Cerdas & Terstruktur.</span>
+                </div>
+                <div class="log-entry" data-text-to-speak="Anggota Humas, Jabar Bergerak Zilenial Kuningan">
+                    <h3>Jabar Bergerak Zilenial Kuningan</h3>
+                    <p><strong>Humas</strong> 2025</p>
+                    <span class="comment">// Bicara & Dapatkan.</span>
+                </div>
+                <div class="log-entry" data-text-to-speak="Koordinator Administrasi Satu, osis SMK Pertiwi Kuningan Periode 2024/2025">
+                    <h3>OSIS SMK Pertiwi Kuningan</h3>
+                    <p><strong>Koor.Admin 1</strong> 2024/2025</p>
+                    <span class="comment">// Simpan & Jaga.</span>
+                </div>
+            </div>
+        </section>
+
+        <section id="skills" class="terminal-window animate-on-scan">
+            <div class="title-bar"><span class="title-bar-text">/bin/skills/</span></div>
+            <div class="window-content">
+                <h2 data-text-to-speak="Skillset">>> Skillset</h2>
+                <div class="skills-container">
+                    <span class="skill-tag" data-text-to-speak="Vanila Front-end (HTML,CSS,JS)">Vanila Front-end (HTML,CSS,JS)</span>
+                    <span class="skill-tag" data-text-to-speak="Modern JS (React)">Modern JS (React)</span>
+                    <span class="skill-tag" data-text-to-speak="PHP dan SQL">PHP & SQL</span>
+                    <span class="skill-tag" data-text-to-speak="Cyber Security Dasar">Cyber Security Dasar</span>
+                    <span class="skill-tag" data-text-to-speak="Leadership">Organisator & Leadership</span>
+                    <span class="skill-tag" data-text-to-speak="Microsoft Office">Ms.Office (Word, Excel, Etc)</span>
+                    <span class="skill-tag" data-text-to-speak="Media dan Desain">Media & Desainer</span>
+                    <span class="skill-tag" data-text-to-speak="Public Speaker">Public Speaker</span>
+                </div>
+            </div>
+        </section>
+
+        <section id="projects" class="animate-on-scan">
+            <h2 class="section-title" data-text-to-speak="Arsip Proyek">>> Project_Archive</h2>
+            <div class="project-grid">
+                
+                <div class="project-card" data-text-to-speak="Absensi Digital dan managament kinerja staff dengan 3 point akses dan rekapan profesional.">
+                    <img src="assets/absen.png" alt="Absensi Digital">
+                    <div class="project-info">
+                        <h3>Absensi Digital</h3>
+                        <span class="comment">// Managament kinerja staff & absensi digital.</span>
+                    </div>
+                </div>
+
+                <div class="project-card" data-text-to-speak="E-Shop untuk menjual sebuah produk dengan Interface menarik dan user dapat langsung melakiukan pembelian di website.">
+                    <img src="assets/eshop.png" alt="Proyek IDS AI">
+                    <div class="project-info">
+                        <h3>E-Shop Fashion</h3>
+                        <span class="comment">// Website penjualan & pemesanan produk.</span>
+                    </div>
+                </div>
+                
+                <div class="project-card" data-text-to-speak="Absensi Digital adalah system managament tamu berbasis digital dan ringkas dengan QR">
+                    <img src="assets/udg.png" alt="Undangan Digital">
+                    <div class="project-info">
+                        <h3>Undangan Digital</h3>
+                        <span class="comment">// System managament tamu berbasis digital dan ringkas dengan QR.</span>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <section id="contact" class="terminal-window animate-on-scan">
+            <div class="title-bar"><span class="title-bar-text">/mail/compose_new</span></div>
+            <div class="window-content cta-content">
+                <h2 data-text-to-speak="Kolaborasi atau Diskusi Proyek?">>> Kolaborasi atau Diskusi Proyek?</h2>
+                <p data-text-to-speak="Ingin membangun mainframe yang aman? Hubungi saya untuk diskusi proyek atau kolaborasi keamanan siber.">Ingin membangun mainframe yang aman? Hubungi saya untuk diskusi proyek atau kolaborasi keamanan siber.</p>
+                
+                <a href="https://wa.me/6281234567890?text=Halo%20Ario,%20saya%20tertarik%20dengan%20proyek%20Anda." 
+                    target="_blank" 
+                    class="cybr-btn"
+                    id="wa-button"
+                    data-text-to-speak="Hubungi via WhatsApp">
+                    Hubungi via WhatsApp<span aria-hidden>_</span>
+                    <span aria-hidden class="cybr-btn__glitch">Hubungi via WhatsApp_</span>
+                    <span aria-hidden class="cybr-btn__tag">R9</span>
+                </a>
+            </div>
+        </section>
+
+        <footer>
+            <p>// Sistem ini dirancang oleh Ario Zulkaesi Nubli // 2025</p>
+        </footer>
+
+    </div> 
+
+    <script>
+        // ========================================
+        // === SCRIPT.JS (Di Sini) ===
+        // ========================================
+
+        document.addEventListener("DOMContentLoaded", function() {
+            // ----------------------------------------
+            // Variabel Global
+            // ----------------------------------------
+            let audioInitialized = false;
+            let speech = new SpeechSynthesisUtterance();
+            let preferredVoice = null;
+            
+            // Hapus referensi ke hoverSound
+            const entryButton = document.getElementById('initiate-btn');
+            const entryGate = document.getElementById('entry-gate');
+            const mainContent = document.getElementById('main-content');
+            const bootLog = document.getElementById('boot-log');
+
+            // ----------------------------------------
+            // 1. Mulai Animasi Booting
+            // ----------------------------------------
+            startBootSequence();
+
+            async function startBootSequence() {
+                const lines = [
+                    { text: "Preparing Mainframe Interface...", class: "success" },
+                    { text: "Awaiting user command: ENTER_MAINFRAME", class: "" }
+                ];
+
+                const typeLine = (line) => {
+                    return new Promise(resolve => {
+                        const p = document.createElement('p');
+                        if (line.class) p.className = line.class;
+                        bootLog.appendChild(p);
+                        bootLog.scrollTop = bootLog.scrollHeight;
+
+                        let i = 0;
+                        const interval = setInterval(() => {
+                            p.innerHTML = line.text.substring(0, i) + '<span class="cursor"></span>';
+                            i++;
+                            if (i > line.text.length) {
+                                clearInterval(interval);
+                                p.innerHTML = line.text;
+                                resolve();
+                            }
+                        }, 40); 
+                    });
+                };
+
+                for (const line of lines) {
+                    await new Promise(r => setTimeout(r, Math.random() * 200 + 100)); 
+                    await typeLine(line);
+                }
+                
+                entryButton.classList.add('visible');
+            }
+
+            // ----------------------------------------
+            // 2. Klik Tombol Inisiasi
+            // ----------------------------------------
+            entryButton.addEventListener('click', () => {
+                // playSound(clickSound); // Dihilangkan
+
+                entryGate.style.opacity = '0';
+                setTimeout(() => {
+                    entryGate.style.display = 'none';
+                }, 800); 
+                
+                mainContent.style.display = 'block';
+                setTimeout(() => {
+                    mainContent.classList.add('active'); 
+                }, 100);
+
+                initializeAudio();
+                startMatrix();
+                startTypingEffect();
+                startScrollAnimations();
+                
+                audioInitialized = true;
+            });
+
+            // ----------------------------------------
+            // 3. Inisiasi Audio & Suara AI (Memastikan Suara Laki-Laki Indonesia)
+            // ----------------------------------------
+            function initializeAudio() {
+                if (!('speechSynthesis' in window)) {
+                    console.error("Sistem Peringatan: Web Speech API tidak didukung.");
+                    return;
+                }
+
+                speech.lang = "id-ID";
+                speech.volume = 1;
+                speech.rate = 1;
+                speech.pitch = 1; 
+
+                const tryLoadVoicesAndSpeak = () => {
+                    let voices = window.speechSynthesis.getVoices();
+                    if (voices.length === 0) {
+                        return;
+                    }
+
+                    // Prioritas: Google Indonesia Male -> Indonesia (Male-sounding) -> Indonesia default
+                    preferredVoice = voices.find(
+                        v => v.name.includes("Google") && v.name.includes("Laki-laki") && v.lang === "id-ID"
+                    ) || voices.find(
+                        v => v.lang === "id-ID" && (v.name.toLowerCase().includes("male") || !v.name.toLowerCase().includes("female"))
+                    ) || voices.find(v => v.lang === "id-ID");
+                    
+                    if (preferredVoice) {
+                        speech.voice = preferredVoice;
+                    } 
+                    
+                    speakText("Inisiasi sistem selesai. Selamat datang di mainframe Ario Zulkaesi Nubli.");
+                    
+                    window.speechSynthesis.onvoiceschanged = null;
+                    setupInteractiveSounds(); // Panggil setelah suara siap
+                };
+
+                // Pastikan suara dimuat sebelum mencoba memilih
+                if (window.speechSynthesis.getVoices().length > 0) {
+                    tryLoadVoicesAndSpeak();
+                } else {
+                    window.speechSynthesis.onvoiceschanged = tryLoadVoicesAndSpeak;
+                }
+            }
+            
+            // ----------------------------------------
+            // 4. Fungsi Helper Audio (Hanya untuk TTS, tidak ada efek suara)
+            // ----------------------------------------
+            /* Fungsi playSound dihapus karena tidak lagi diperlukan */
+            
+            function speakText(text) {
+                if (!audioInitialized) return; 
+                
+                if (window.speechSynthesis.speaking) {
+                    window.speechSynthesis.cancel();
+                }
+                speech.text = text;
+                window.speechSynthesis.speak(speech);
+            }
+
+            // ----------------------------------------
+            // 5. Suara AI Interaktif (Tanpa Suara Hover yang Mengganggu)
+            // ----------------------------------------
+            function setupInteractiveSounds() {
+                const ttsElements = document.querySelectorAll('[data-text-to-speak]');
+                ttsElements.forEach(el => {
+                    el.addEventListener('mouseenter', () => {
+                        const text = el.getAttribute('data-text-to-speak');
+                        
+                        // Hanya panggil speakText(), tanpa playSound(hoverSound)
+                        speakText(text);
+                    });
+                    
+                    el.addEventListener('mouseleave', () => {
+                        window.speechSynthesis.cancel();
+                    });
+                });
+            }
+
+            // ----------------------------------------
+            // 6. Efek Matrix Rain (Canvas) - Sama seperti sebelumnya.
+            // ----------------------------------------
+            function startMatrix() {
+                const canvas = document.getElementById('matrix-canvas');
+                if (!canvas) return;
+                const ctx = canvas.getContext('2d');
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+
+                const alphabet = 'アァカサタナハマヤャラワガザダバパイィキシチニヒミリヰギジヂビピウゥクスツヌフムユュルグズブヅプエェケセテネヘメレヱゲゼデベペオォコソトノホモヨョロヲゴゾドボポヴッンABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+                const fontSize = 16;
+                const columns = canvas.width / fontSize;
+                const rainDrops = [];
+
+                for (let x = 0; x < columns; x++) { rainDrops[x] = 1; }
+
+                const draw = () => {
+                    ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+                    ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--primary-color');
+                    ctx.font = fontSize + 'px monospace';
+
+                    for (let i = 0; i < rainDrops.length; i++) {
+                        const text = alphabet.charAt(Math.floor(Math.random() * alphabet.length));
+                        ctx.fillText(text, i * fontSize, rainDrops[i] * fontSize);
+                        if (rainDrops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                            rainDrops[i] = 0;
+                        }
+                        rainDrops[i]++;
+                    }
+                };
+                setInterval(draw, 33);
+                window.addEventListener('resize', () => { 
+                    canvas.width = window.innerWidth;
+                    canvas.height = window.innerHeight;
+                });
+            }
+
+            // ----------------------------------------
+            // 7. Efek Mengetik (Hacker Style) - Sama seperti sebelumnya.
+            // ----------------------------------------
+            function startTypingEffect() {
+                const typingElement = document.querySelector('.typing-effect');
+                if (!typingElement) return;
+
+                const texts = [ "Web Developer", "Desaigner", "Administrator", "Public Speaker" ];
+                let textIndex = 0;
+                let charIndex = 0;
+                let isDeleting = false;
+
+                function type() {
+                    const currentText = texts[textIndex];
+                    let speed = isDeleting ? 40 : 100;
+                    
+                    if (isDeleting) {
+                        typingElement.textContent = currentText.substring(0, charIndex - 1);
+                        charIndex--;
+                    } else {
+                        typingElement.textContent = currentText.substring(0, charIndex + 1);
+                        charIndex++;
+                    }
+
+                    if (!isDeleting && charIndex === currentText.length) {
+                        isDeleting = true;
+                        speed = 2000;
+                    } else if (isDeleting && charIndex === 0) {
+                        isDeleting = false;
+                        textIndex = (textIndex + 1) % texts.length;
+                        speed = 500;
+                    }
+                    
+                    setTimeout(type, speed);
+                }
+                type();
+            }
+
+            
+            function startScrollAnimations() {
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) { 
+                            entry.target.classList.add('is-visible');
+                        } else {
+                             // entry.target.classList.remove('is-visible'); 
+                        }
+                    });
+                }, { threshold: 0.2 });
+
+                document.querySelectorAll('.animate-on-scan').forEach(element => {
+                    observer.observe(element);
+                });
+            }
+        });
+    </script>
+</body>
+</html>
